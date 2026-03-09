@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خَمِّنْ عَنِّي</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+
+  :root {
+    --sky: #87CEEB;
+    --sky-dark: #5BAACF;
+    --ground: #5C8A3C;
+    --ground-dark: #3E6128;
+    --path: #F4A83A;
+    --path-shadow: #C97D1A;
+    --cloud: #FFFFFF;
+    --correct: #4CAF50;
+    --wrong: #F44336;
+    --gold: #FFD700;
+    --purple: #9B59B6;
+    --pink: #FF69B4;
+    --btn-blue: #3498DB;
+    --btn-blue-dark: #2980B9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: linear-gradient(180deg, var(--sky) 0%, #B8E4F5 60%, #78C85A 60%, var(--ground) 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    direction: rtl;
+  }
+
+  /* ===== CLOUDS ===== */
+  .clouds-layer {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 55%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.9;
+    animation: floatCloud linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+  }
+  .cloud::before { width: 60%; height: 140%; top: -40%; right: 15%; }
+  .cloud::after  { width: 45%; height: 120%; top: -30%; right: 45%; }
+
+  @keyframes floatCloud {
+    from { transform: translateX(110vw); }
+    to   { transform: translateX(-30vw); }
+  }
+
+  /* ===== TITLE ===== */
+  #title-screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    background: linear-gradient(160deg, #1a1a6e 0%, #3a3aab 40%, #6a1a9a 100%);
+    animation: titleBg 4s ease-in-out infinite alternate;
+  }
+  @keyframes titleBg {
+    from { background: linear-gradient(160deg, #1a1a6e 0%, #3a3aab 40%, #6a1a9a 100%); }
+    to   { background: linear-gradient(160deg, #0d3b8e 0%, #8e1a6e 40%, #2a0a5e 100%); }
+  }
+
+  .title-stars {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .title-star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle 2s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.2; transform: scale(0.8); }
+    to   { opacity: 1;   transform: scale(1.2); }
+  }
+
+  .title-logo {
+    font-size: clamp(3rem, 10vw, 6rem);
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 4px 20px rgba(255,215,0,0.5), 0 0 40px rgba(255,215,0,0.3);
+    animation: pulseLogo 2s ease-in-out infinite alternate;
+    position: relative; z-index: 2;
+  }
+  @keyframes pulseLogo {
+    from { transform: scale(1); }
+    to   { transform: scale(1.05); }
+  }
+
+  .title-sub {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    color: #ddd; margin-top: 0.5rem;
+    position: relative; z-index: 2;
+  }
+
+  .title-character {
+    font-size: 6rem;
+    margin: 1rem 0;
+    animation: bounce 1s ease-in-out infinite alternate;
+    position: relative; z-index: 2;
+  }
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-15px); }
+  }
+
+  .start-btn {
+    margin-top: 1.5rem;
+    padding: 1rem 3rem;
+    font-size: 1.6rem;
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 900;
+    background: linear-gradient(135deg, #FFD700, #FF8C00);
+    color: #1a1a1a;
+    border: none; border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255,215,0,0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative; z-index: 2;
+    animation: startPulse 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes startPulse {
+    from { box-shadow: 0 6px 20px rgba(255,215,0,0.5); }
+    to   { box-shadow: 0 8px 35px rgba(255,215,0,0.9); }
+  }
+  .start-btn:hover { transform: scale(1.08); }
+
+  /* ===== GAME SCREEN ===== */
+  #game-screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 10px;
+    position: relative; z-index: 1;
+  }
+
+  /* ===== TOP BAR ===== */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 20px;
+    margin-bottom: 10px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  }
+  .score-box {
+    font-size: 1.2rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), #FF8C00);
+    color: white;
+    padding: 6px 16px; border-radius: 30px;
+    box-shadow: 0 3px 10px rgba(255,140,0,0.4);
+  }
+  .question-counter {
+    font-size: 1.1rem; font-weight: 700; color: #555;
+  }
+
+  /* ===== PATH GAME ===== */
+  .game-world {
+    position: relative;
+    background: linear-gradient(180deg, #87CEEB 0%, #B8E4F5 55%, #5C8A3C 55%, #3E6128 100%);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.25);
+    height: 200px;
+  }
+
+  /* Path platforms */
+  .platforms-row {
+    position: absolute;
+    bottom: 28px;
+    left: 20px; right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .platform {
+    width: calc((100% - 180px) / 10);
+    min-width: 40px;
+    height: 28px;
+    border-radius: 8px 8px 4px 4px;
+    position: relative;
+    transition: transform 0.3s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .platform.active {
+    animation: platformBounce 0.6s ease-in-out;
+  }
+  @keyframes platformBounce {
+    0%,100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.85); }
+  }
+  .platform-num {
+    font-size: 0.65rem; font-weight: 900; color: rgba(255,255,255,0.9);
+  }
+
+  /* Platform colors cycle */
+  .platform:nth-child(1)  { background: linear-gradient(180deg, #E74C3C, #C0392B); box-shadow: 0 4px 0 #922b21; }
+  .platform:nth-child(2)  { background: linear-gradient(180deg, #E67E22, #CA6F1E); box-shadow: 0 4px 0 #9A500F; }
+  .platform:nth-child(3)  { background: linear-gradient(180deg, #F1C40F, #D4AC0D); box-shadow: 0 4px 0 #9A7D0A; }
+  .platform:nth-child(4)  { background: linear-gradient(180deg, #2ECC71, #27AE60); box-shadow: 0 4px 0 #1E8449; }
+  .platform:nth-child(5)  { background: linear-gradient(180deg, #1ABC9C, #17A589); box-shadow: 0 4px 0 #117A65; }
+  .platform:nth-child(6)  { background: linear-gradient(180deg, #3498DB, #2980B9); box-shadow: 0 4px 0 #1F618D; }
+  .platform:nth-child(7)  { background: linear-gradient(180deg, #9B59B6, #884EA0); box-shadow: 0 4px 0 #6C3483; }
+  .platform:nth-child(8)  { background: linear-gradient(180deg, #E91E63, #C2185B); box-shadow: 0 4px 0 #880E4F; }
+  .platform:nth-child(9)  { background: linear-gradient(180deg, #FF5722, #E64A19); box-shadow: 0 4px 0 #BF360C; }
+  .platform:nth-child(10) { background: linear-gradient(180deg, #FFD700, #FFC200); box-shadow: 0 4px 0 #B8860B; }
+  .platform:nth-child(11) { background: linear-gradient(180deg, #00BCD4, #0097A7); box-shadow: 0 4px 0 #006064; }
+  .platform:nth-child(12) { background: linear-gradient(180deg, #8BC34A, #689F38); box-shadow: 0 4px 0 #33691E; }
+
+  /* START platform */
+  .start-platform {
+    width: 55px; min-width: 55px;
+    height: 32px;
+    background: linear-gradient(180deg, #607D8B, #455A64);
+    border-radius: 8px 8px 4px 4px;
+    box-shadow: 0 4px 0 #263238;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 0.7rem; font-weight: 900;
+  }
+
+  /* END platform */
+  .end-platform {
+    width: 65px; min-width: 65px;
+    height: 38px;
+    background: linear-gradient(180deg, #FFD700, #FF8C00);
+    border-radius: 8px 8px 4px 4px;
+    box-shadow: 0 4px 0 #B8860B;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    animation: endGlow 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes endGlow {
+    from { box-shadow: 0 4px 0 #B8860B; }
+    to   { box-shadow: 0 4px 15px rgba(255,215,0,0.8), 0 4px 0 #B8860B; }
+  }
+
+  /* Character on path */
+  #game-character {
+    position: absolute;
+    bottom: 56px;
+    font-size: 2.5rem;
+    transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 10;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+    text-align: center;
+    width: 50px;
+    margin-right: -25px;
+  }
+  #game-character.jump {
+    animation: charJump 0.6s ease-out;
+  }
+  @keyframes charJump {
+    0%   { transform: translateY(0) scaleX(1); }
+    30%  { transform: translateY(-50px) scaleX(0.9); }
+    60%  { transform: translateY(-60px) scaleX(1.1); }
+    100% { transform: translateY(0) scaleX(1); }
+  }
+  #game-character.shake {
+    animation: charShake 0.5s ease-in-out;
+  }
+  @keyframes charShake {
+    0%,100% { transform: translateX(0); }
+    20%  { transform: translateX(-10px) rotate(-5deg); }
+    40%  { transform: translateX(10px) rotate(5deg); }
+    60%  { transform: translateX(-8px) rotate(-3deg); }
+    80%  { transform: translateX(8px) rotate(3deg); }
+  }
+
+  /* Clouds in game world */
+  .game-cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.9);
+    border-radius: 30px;
+    animation: floatCloud linear infinite;
+  }
+  .game-cloud::before {
+    content: ''; position: absolute;
+    background: rgba(255,255,255,0.9); border-radius: 50%;
+    width: 55%; height: 130%; top: -30%; right: 10%;
+  }
+
+  /* ===== QUESTION CARD ===== */
+  .question-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 24px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+    border: 3px solid rgba(255,215,0,0.4);
+  }
+
+  .who-am-i {
+    font-size: 1.3rem; font-weight: 900;
+    color: var(--purple); margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .sentence-area {
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(135deg, #F0F8FF, #E6F3FF);
+    border-radius: 16px;
+    padding: 12px 16px;
+    border: 2px dashed #3498DB;
+  }
+
+  .sentence-text {
+    flex: 1;
+    font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+    font-weight: 700;
+    color: #1a1a4e;
+    line-height: 1.7;
+    text-align: right;
+  }
+
+  .speak-btn {
+    background: linear-gradient(135deg, #3498DB, #2980B9);
+    color: white; border: none;
+    width: 52px; height: 52px;
+    border-radius: 50%; font-size: 1.5rem;
+    cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(52,152,219,0.5);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .speak-btn:hover { transform: scale(1.1); }
+  .speak-btn.speaking {
+    animation: speakPulse 0.5s ease-in-out infinite alternate;
+    background: linear-gradient(135deg, #27AE60, #1E8449);
+  }
+  @keyframes speakPulse {
+    from { transform: scale(1); }
+    to   { transform: scale(1.15); }
+  }
+
+  /* ===== ANSWER BUTTONS ===== */
+  .answers-label {
+    font-size: 1rem; color: #666; text-align: center;
+    margin-bottom: 8px; font-weight: 700;
+  }
+
+  .answers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .answer-btn {
+    padding: 14px 10px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+    font-weight: 900;
+    border: 3px solid transparent;
+    border-radius: 18px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+  }
+  .answer-btn .char-emoji { font-size: 2rem; }
+  .answer-btn .char-name  { font-size: clamp(0.9rem, 2vw, 1.1rem); }
+
+  .answer-btn:nth-child(1) {
+    background: linear-gradient(135deg, #FF6B6B, #FF4757);
+    color: white;
+    box-shadow: 0 5px 0 #C0392B;
+  }
+  .answer-btn:nth-child(2) {
+    background: linear-gradient(135deg, #48C774, #2ECC71);
+    color: white;
+    box-shadow: 0 5px 0 #1E8449;
+  }
+  .answer-btn:nth-child(3) {
+    background: linear-gradient(135deg, #3273DC, #2980B9);
+    color: white;
+    box-shadow: 0 5px 0 #1F618D;
+  }
+
+  .answer-btn:hover:not(:disabled) { transform: translateY(-3px); }
+  .answer-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+
+  .answer-btn.correct {
+    animation: correctFlash 0.6s ease-in-out;
+    background: linear-gradient(135deg, #2ECC71, #27AE60) !important;
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(46,204,113,0.7) !important;
+  }
+  .answer-btn.wrong {
+    animation: wrongFlash 0.6s ease-in-out;
+    background: linear-gradient(135deg, #E74C3C, #C0392B) !important;
+    box-shadow: 0 0 15px rgba(231,76,60,0.6) !important;
+  }
+  @keyframes correctFlash {
+    0%,100% { transform: scale(1); }
+    50%      { transform: scale(1.08); }
+  }
+  @keyframes wrongFlash {
+    0%,100% { transform: scale(1); }
+    25%      { transform: scale(0.95) rotate(-2deg); }
+    75%      { transform: scale(0.95) rotate(2deg); }
+  }
+
+  .answer-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+
+  /* ===== FEEDBACK ===== */
+  #feedback-msg {
+    text-align: center;
+    font-size: 1.4rem; font-weight: 900;
+    min-height: 36px;
+    padding: 4px;
+    border-radius: 12px;
+    transition: all 0.3s;
+    margin-top: 8px;
+  }
+  #feedback-msg.correct { color: var(--correct); background: rgba(46,204,113,0.1); }
+  #feedback-msg.wrong   { color: var(--wrong);   background: rgba(231,76,60,0.1); }
+
+  /* ===== STARS ===== */
+  .stars-container {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none; z-index: 200;
+    overflow: hidden;
+  }
+  .star-particle {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: starFly 1s ease-out forwards;
+  }
+  @keyframes starFly {
+    0%   { transform: translate(0,0) scale(0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(360deg); opacity: 0; }
+  }
+
+  /* ===== WIN SCREEN ===== */
+  #win-screen {
+    display: none; position: fixed; inset: 0;
+    background: linear-gradient(160deg, #1a1a6e, #9B59B6, #FF69B4);
+    z-index: 500; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 14px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--cx), 110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .win-emoji  { font-size: 6rem; animation: bounce 1s ease-in-out infinite alternate; }
+  .win-title  {
+    font-size: clamp(2rem, 8vw, 4rem); font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 4px 20px rgba(255,215,0,0.6);
+    margin: 0.5rem 0;
+  }
+  .win-sub    { font-size: 1.3rem; color: #eee; margin-bottom: 1.5rem; }
+  .win-score  { font-size: 1.5rem; color: white; font-weight: 700; margin-bottom: 1.5rem; }
+
+  .restart-btn {
+    padding: 1rem 2.5rem;
+    font-size: 1.4rem; font-family: 'Tajawal', sans-serif; font-weight: 900;
+    background: linear-gradient(135deg, #FFD700, #FF8C00);
+    color: #1a1a1a; border: none; border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255,215,0,0.5);
+    transition: transform 0.2s;
+  }
+  .restart-btn:hover { transform: scale(1.06); }
+
+  /* NEXT btn */
+  #next-btn {
+    display: none;
+    width: 100%;
+    padding: 14px;
+    font-size: 1.2rem; font-family: 'Tajawal', sans-serif; font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), #FF8C00);
+    color: #1a1a1a; border: none; border-radius: 18px;
+    cursor: pointer; margin-top: 10px;
+    box-shadow: 0 5px 0 #9A6500;
+    transition: transform 0.2s;
+  }
+  #next-btn:hover { transform: translateY(-2px); }
+  #next-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9A6500; }
+</style>
+</head>
+<body>
+
+<!-- CLOUDS BACKGROUND -->
+<div class="clouds-layer" id="bg-clouds"></div>
+
+<!-- STARS CONTAINER -->
+<div class="stars-container" id="stars-container"></div>
+
+<!-- ===== TITLE SCREEN ===== -->
+<div id="title-screen">
+  <div class="title-stars" id="title-stars"></div>
+  <div class="title-logo">خَمِّنْ عَنِّي</div>
+  <div class="title-sub">لُعْبَةُ تَخْمِيْنِ الشَّخْصِيَّات</div>
+  <div class="title-character">🧒</div>
+  <button class="start-btn" onclick="startGame()">▶ ابْدَأِ اللُّعْبَة</button>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="game-screen">
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="score-box">⭐ <span id="score-display">0</span></div>
+    <div style="font-size:1.4rem; font-weight:900; color:#9B59B6;">خَمِّنْ عَنِّي 🎮</div>
+    <div class="question-counter">سُؤال <span id="q-num">1</span> / 12</div>
+  </div>
+
+  <!-- GAME WORLD (Platform path) -->
+  <div class="game-world" id="game-world">
+    <!-- Clouds inside game world -->
+    <div class="game-cloud" style="width:90px;height:28px;top:18px;left:10%;animation-duration:18s;animation-delay:-2s;"></div>
+    <div class="game-cloud" style="width:70px;height:22px;top:35px;right:15%;animation-duration:22s;animation-delay:-8s;"></div>
+    <div class="game-cloud" style="width:110px;height:32px;top:10px;left:40%;animation-duration:25s;animation-delay:-14s;"></div>
+
+    <!-- Character -->
+    <div id="game-character">🧒</div>
+
+    <!-- Platforms row -->
+    <div class="platforms-row" id="platforms-row">
+      <div class="start-platform">بِداية</div>
+      <!-- 10 platforms generated by JS -->
+      <div class="end-platform">🏆</div>
+    </div>
+  </div>
+
+  <!-- Question Card -->
+  <div class="question-card">
+    <div class="who-am-i">🤔 مَنْ أَنا؟</div>
+    <div class="sentence-area">
+      <div class="sentence-text" id="sentence-text">تَحْمِيْل...</div>
+      <button class="speak-btn" id="speak-btn" onclick="speakSentence()" title="اسْمَع الجُمْلَة">🔊</button>
+    </div>
+  </div>
+
+  <!-- Answers -->
+  <div class="answers-label">اِخْتَرِ الشَّخْصَ الصَّحِيح:</div>
+  <div class="answers-grid" id="answers-grid"></div>
+
+  <!-- Feedback -->
+  <div id="feedback-msg"></div>
+
+  <!-- Next button -->
+  <button id="next-btn" onclick="nextQuestion()">التالي ▶</button>
+</div>
+
+<!-- ===== WIN SCREEN ===== -->
+<div id="win-screen" id="win-screen">
+  <div class="win-emoji">🏆</div>
+  <div class="win-title">أَحْسَنْتَ!</div>
+  <div class="win-sub">وَصَلْتَ إِلَى النِّهايَة! 🎉</div>
+  <div class="win-score">نَتِيجَتُكَ: <span id="final-score">0</span> / 12 ⭐</div>
+  <button class="restart-btn" onclick="restartGame()">🔄 الْعَبْ مَرَّة ثانِيَة</button>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const characters = [
+  { name: 'يُوسُف',  emoji: '👦' },
+  { name: 'أَلْمَى', emoji: '👧' },
+  { name: 'أَيْلُول',emoji: '👧' },
+  { name: 'سَامِي',  emoji: '👦' },
+  { name: 'حَسَن',   emoji: '👦' },
+  { name: 'رِيتَال', emoji: '👧' },
+  { name: 'زِيَاد',  emoji: '👦' },
+  { name: 'أَحْمَد', emoji: '👦' },
+  { name: 'عُمَر',   emoji: '👦' },
+  { name: 'سِرَاج',  emoji: '👦' },
+  { name: 'عَلِي',   emoji: '👦' },
+  { name: 'حَمَد',   emoji: '👦' },
+  { name: 'مُحْيِي', emoji: '👦' },
+  { name: 'جَنَّات', emoji: '👧' },
+];
+
+const questions = [
+  { sentence: 'طَعامِي المُفَضَّلُ هُوَ البِيتزا.',                       answer: 'يُوسُف',  choices: ['يُوسُف',  'أَلْمَى',  'أَيْلُول'] },
+  { sentence: 'أُحِبُّ لَعِبَ كُرَةِ القَدَم.',                           answer: 'سَامِي',  choices: ['سَامِي',  'حَسَن',    'رِيتَال'] },
+  { sentence: 'لَوْنِي المُفَضَّلُ هُوَ الوَرْدِيّ.',                     answer: 'رِيتَال', choices: ['رِيتَال', 'زِيَاد',   'أَيْلُول'] },
+  { sentence: 'لَدَيَّ قِطَّةٌ جَمِيلَةٌ في البَيْت.',                    answer: 'أَحْمَد', choices: ['أَحْمَد', 'رِيتَال',  'أَيْلُول'] },
+  { sentence: 'أُحِبُّ مَادَّةَ الرِّياضِيّات.',                           answer: 'عُمَر',   choices: ['عُمَر',   'سِرَاج',   'أَلْمَى'] },
+  { sentence: 'أُحِبُّ مُشاهَدَةَ النُّجُوم.',                            answer: 'عَلِي',   choices: ['عَلِي',   'رِيتَال',  'يُوسُف'] },
+  { sentence: 'طَعامِي المُفَضَّلُ هُوَ الشَّاوَرما.',                    answer: 'زِيَاد',  choices: ['أَيْلُول','زِيَاد',   'حَمَد'] },
+  { sentence: 'أُحِبُّ رَسْمَ الصُّورِ وَالأَلْوان.',                     answer: 'جَنَّات', choices: ['مُحْيِي', 'رِيتَال',  'جَنَّات'] },
+  { sentence: 'لَدَيَّ تِرَاكْتُورُون.',                                   answer: 'سِرَاج',  choices: ['سِرَاج',  'أَحْمَد',  'زِيَاد'] },
+  { sentence: 'أُحِبُّ كُلَّ أَوْلادِ صَفِّي وَأُحِبُّ المُسَاعَدَة.',  answer: 'مُحْيِي', choices: ['مُحْيِي', 'حَسَن',    'أَحْمَد'] },
+  { sentence: 'لَدَيَّ أُخْتٌ اسْمُهَا حَلَا.',                           answer: 'أَيْلُول',choices: ['أَيْلُول','رِيتَال',  'يُوسُف'] },
+  { sentence: 'لَوْنُ عُيُونِي أَخْضَر.',                                 answer: 'أَلْمَى', choices: ['أَلْمَى', 'جَنَّات',  'رِيتَال'] },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let characterStep = 0; // 0 = start, 10 = end
+let platformPositions = []; // computed after render
+
+// ============================================================
+// AUDIO (Web Audio API)
+// ============================================================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playTone(freqs, duration, type='sine', vol=0.3) {
+  const ctx = getAudioCtx();
+  freqs.forEach((f, i) => {
+    const osc  = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(vol, ctx.currentTime + i*duration*0.4);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*duration*0.4 + duration*0.5);
+    osc.start(ctx.currentTime + i*duration*0.4);
+    osc.stop(ctx.currentTime + i*duration*0.4 + duration*0.5);
+  });
+}
+
+function playCorrectSound() {
+  playTone([523, 659, 784, 1047], 0.18, 'sine', 0.3);
+}
+function playWrongSound() {
+  playTone([300, 200], 0.25, 'sawtooth', 0.2);
+}
+function playWinSound() {
+  playTone([523,659,784,1047,1319,1568], 0.2, 'sine', 0.25);
+}
+
+// ============================================================
+// TTS
+// ============================================================
+let currentUtterance = null;
+function speakSentence() {
+  const text = questions[currentQ].sentence;
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'ar-SA';
+    utter.rate = 0.85;
+    utter.pitch = 1;
+    currentUtterance = utter;
+    const btn = document.getElementById('speak-btn');
+    btn.classList.add('speaking');
+    utter.onend = () => btn.classList.remove('speaking');
+    utter.onerror = () => btn.classList.remove('speaking');
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+// ============================================================
+// INIT CLOUDS
+// ============================================================
+function initClouds() {
+  const container = document.getElementById('bg-clouds');
+  container.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const c = document.createElement('div');
+    c.className = 'cloud';
+    const w = 80 + Math.random()*120;
+    const h = w * 0.38;
+    c.style.cssText = `
+      width:${w}px; height:${h}px;
+      top:${5 + Math.random()*40}%;
+      animation-duration:${25 + Math.random()*20}s;
+      animation-delay:-${Math.random()*30}s;
+    `;
+    container.appendChild(c);
+  }
+}
+
+// ============================================================
+// INIT TITLE STARS
+// ============================================================
+function initTitleStars() {
+  const c = document.getElementById('title-stars');
+  c.innerHTML = '';
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'title-star';
+    const sz = 2 + Math.random()*4;
+    s.style.cssText = `
+      width:${sz}px; height:${sz}px;
+      top:${Math.random()*100}%;
+      left:${Math.random()*100}%;
+      animation-delay:${Math.random()*3}s;
+      animation-duration:${1.5+Math.random()*2}s;
+    `;
+    c.appendChild(s);
+  }
+}
+
+// ============================================================
+// BUILD PLATFORMS
+// ============================================================
+function buildPlatforms() {
+  const row = document.getElementById('platforms-row');
+  // Remove old platforms (keep start and end)
+  const old = row.querySelectorAll('.platform');
+  old.forEach(p => p.remove());
+
+  // Insert 12 platforms between start and end
+  const endEl = row.querySelector('.end-platform');
+  for (let i = 1; i <= 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'platform';
+    p.id = `platform-${i}`;
+    p.innerHTML = `<span class="platform-num">${i}</span>`;
+    row.insertBefore(p, endEl);
+  }
+
+  // Calculate positions after render
+  setTimeout(computePlatformPositions, 100);
+}
+
+function computePlatformPositions() {
+  const world = document.getElementById('game-world');
+  const worldRect = world.getBoundingClientRect();
+  const row = document.getElementById('platforms-row');
+
+  // Position 0 = start platform
+  const startEl = row.querySelector('.start-platform');
+  const startRect = startEl.getBoundingClientRect();
+  platformPositions = [];
+  // pos 0 is start (character begins here)
+  platformPositions.push(startRect.right - worldRect.left - startRect.width/2 - 25);
+
+  for (let i = 1; i <= 12; i++) {
+    const p = document.getElementById(`platform-${i}`);
+    if (!p) continue;
+    const r = p.getBoundingClientRect();
+    platformPositions.push(r.right - worldRect.left - r.width/2 - 25);
+  }
+
+  // Place character at current step
+  placeCharacter(characterStep);
+}
+
+function placeCharacter(step) {
+  const char = document.getElementById('game-character');
+  if (platformPositions[step] !== undefined) {
+    // In RTL layout, "right" is visually "left" - we use right CSS
+    const world = document.getElementById('game-world');
+    const worldWidth = world.offsetWidth;
+    // platformPositions[step] is offset from left of world
+    // We use 'right' property: right = worldWidth - pos - charWidth
+    const pos = platformPositions[step];
+    char.style.right = (worldWidth - pos - 25) + 'px';
+    char.style.left = 'auto';
+  }
+}
+
+// ============================================================
+// START GAME
+// ============================================================
+function startGame() {
+  document.getElementById('title-screen').style.display = 'none';
+  const gs = document.getElementById('game-screen');
+  gs.style.display = 'flex';
+  gs.style.flexDirection = 'column';
+
+  initClouds();
+  buildPlatforms();
+  loadQuestion(0);
+}
+
+// ============================================================
+// LOAD QUESTION
+// ============================================================
+function loadQuestion(idx) {
+  currentQ = idx;
+  answered = false;
+  document.getElementById('q-num').textContent = idx + 1;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('feedback-msg').textContent = '';
+  document.getElementById('feedback-msg').className = '';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const q = questions[idx];
+  document.getElementById('sentence-text').textContent = q.sentence;
+
+  // Render answer buttons
+  const grid = document.getElementById('answers-grid');
+  grid.innerHTML = '';
+  q.choices.forEach(name => {
+    const char = characters.find(c => c.name === name) || { emoji: '👤' };
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="char-emoji">${char.emoji}</span><span class="char-name">${name}</span>`;
+    btn.onclick = () => checkAnswer(name, btn);
+    grid.appendChild(btn);
+  });
+
+  // Update character emoji based on current question's answer character
+  const answerChar = characters.find(c => c.name === q.answer);
+  // Keep generic child for suspense
+  document.getElementById('game-character').textContent = '🧒';
+}
+
+// ============================================================
+// CHECK ANSWER
+// ============================================================
+function checkAnswer(selected, btn) {
+  if (answered) return;
+  answered = true;
+  const correct = questions[currentQ].answer;
+  const allBtns = document.querySelectorAll('.answer-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (selected === correct) {
+    btn.classList.add('correct');
+    score++;
+    document.getElementById('score-display').textContent = score;
+    document.getElementById('feedback-msg').textContent = '✅ أَحْسَنْتَ! إِجابَةٌ صَحِيحَة!';
+    document.getElementById('feedback-msg').className = 'correct';
+    playCorrectSound();
+    spawnStars();
+    moveCharacterForward();
+  } else {
+    btn.classList.add('wrong');
+    // Highlight correct
+    allBtns.forEach(b => {
+      if (b.querySelector('.char-name').textContent === correct) {
+        b.classList.add('correct');
+      }
+    });
+    document.getElementById('feedback-msg').textContent = `❌ الإِجابَةُ الصَّحِيحَةُ هِيَ: ${correct}`;
+    document.getElementById('feedback-msg').className = 'wrong';
+    playWrongSound();
+    shakeCharacter();
+  }
+
+  setTimeout(() => {
+    if (currentQ < questions.length - 1) {
+      document.getElementById('next-btn').style.display = 'block';
+    } else {
+      // Last question – show win after short delay
+      setTimeout(showWin, 1000);
+    }
+  }, 800);
+}
+
+// ============================================================
+// CHARACTER MOVEMENT
+// ============================================================
+function moveCharacterForward() {
+  if (characterStep >= 12) return;
+  characterStep++;
+  const char = document.getElementById('game-character');
+  char.classList.remove('shake', 'jump');
+  // Force reflow
+  void char.offsetWidth;
+  char.classList.add('jump');
+
+  // Highlight platform
+  const p = document.getElementById(`platform-${characterStep}`);
+  if (p) {
+    p.classList.add('active');
+    setTimeout(() => p.classList.remove('active'), 700);
+  }
+
+  // Move after brief delay (mid-jump)
+  setTimeout(() => {
+    placeCharacter(characterStep);
+  }, 200);
+
+  char.addEventListener('animationend', () => {
+    char.classList.remove('jump');
+  }, { once: true });
+}
+
+function shakeCharacter() {
+  const char = document.getElementById('game-character');
+  char.classList.remove('jump', 'shake');
+  void char.offsetWidth;
+  char.classList.add('shake');
+  char.addEventListener('animationend', () => char.classList.remove('shake'), { once: true });
+}
+
+// ============================================================
+// STARS ANIMATION
+// ============================================================
+function spawnStars() {
+  const container = document.getElementById('stars-container');
+  const emojis = ['⭐','🌟','✨','💫'];
+  for (let i = 0; i < 12; i++) {
+    const star = document.createElement('div');
+    star.className = 'star-particle';
+    star.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    const sx = 20 + Math.random()*60;
+    const sy = 20 + Math.random()*60;
+    const dx = (Math.random()-0.5)*300;
+    const dy = -(80 + Math.random()*200);
+    star.style.cssText = `
+      left:${sx}vw; top:${sy}vh;
+      --dx:${dx}px; --dy:${dy}px;
+      animation-duration:${0.8+Math.random()*0.6}s;
+      animation-delay:${Math.random()*0.3}s;
+    `;
+    container.appendChild(star);
+    star.addEventListener('animationend', () => star.remove());
+  }
+}
+
+// ============================================================
+// NEXT QUESTION
+// ============================================================
+function nextQuestion() {
+  if (currentQ < questions.length - 1) {
+    loadQuestion(currentQ + 1);
+  }
+}
+
+// ============================================================
+// WIN
+// ============================================================
+function showWin() {
+  playWinSound();
+  document.getElementById('final-score').textContent = score;
+  const ws = document.getElementById('win-screen');
+  ws.style.display = 'flex';
+  ws.style.flexDirection = 'column';
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const ws = document.getElementById('win-screen');
+  const colors = ['#FFD700','#FF6B6B','#48C774','#3273DC','#FF69B4','#9B59B6','#FF8C00','#00BFFF'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.cssText = `
+      left:${Math.random()*100}vw;
+      top:-20px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --cx:${(Math.random()-0.5)*200}px;
+      animation-duration:${2+Math.random()*2}s;
+      animation-delay:${Math.random()*2}s;
+      transform:rotate(${Math.random()*360}deg);
+    `;
+    ws.appendChild(c);
+    c.addEventListener('animationend', () => c.remove());
+  }
+}
+
+// ============================================================
+// RESTART
+// ============================================================
+function restartGame() {
+  score = 0;
+  characterStep = 0;
+  currentQ = 0;
+  answered = false;
+
+  document.getElementById('win-screen').style.display = 'none';
+  const gs = document.getElementById('game-screen');
+  gs.style.display = 'flex';
+
+  // Reset character position
+  setTimeout(() => {
+    placeCharacter(0);
+  }, 100);
+
+  buildPlatforms();
+  loadQuestion(0);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+initClouds();
+initTitleStars();
+
+// Handle window resize
+window.addEventListener('resize', () => {
+  computePlatformPositions();
+});
+</script>
+</body>
+</html>
